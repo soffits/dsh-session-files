@@ -9,7 +9,7 @@
 
 ## Change signal
 
-- The Host listens to `session/event` and drops a session's cached list only for events `isRelevantEvent` accepts; notices are batched (250 ms) and pushed over Server-Sent Events with the SDK's `createNotices` and `createEventStreams`. Pages reload the named sessions they hold and everything they hold after a reconnect, so nothing polls.
+- The Host listens to `session/event` and drops a session's cached list only for events `isRelevantEvent` accepts; notices are batched (250 ms) and pushed over Server-Sent Events with the SDK's `createNotices` and `createEventStreams`. Pages reload the named sessions they hold and everything they hold after a reconnect, so nothing polls. A stream the browser closes for good (an error answer while DSH restarts or reloads the plugin) is opened again with the SDK's backoff (1 s doubling to 30 s), since EventSource never retries those; a change notice that lands while its session is loading loads it again, so a read started before the change can't stand as the latest.
 
 ## Preview
 

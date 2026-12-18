@@ -1,4 +1,4 @@
-/* @soffits/dsh-session-files 0.1.0: built from src/client/. Do not edit. */
+/* @soffits/dsh-session-files 0.1.1: built from src/client/. Do not edit. */
 window.__ModuleLoader__.load({
   id: "@soffits/dsh-session-files",
   factory: (require) => {
@@ -157,19 +157,37 @@ var CSS = `
 // src/client/store.js
 var LIST_ROUTE = "api/session-files/list";
 var EVENTS_ROUTE = "api/session-files/events";
-function createFilesStore({ base, fetch: fetchImpl = (...args) => globalThis.fetch(...args), EventSource: Source = globalThis.EventSource }) {
+var CLOSED = 2;
+var MAX_RETRY_SECONDS = 30;
+function retryDelay(attempt, random = Math.random) {
+  return Math.min(MAX_RETRY_SECONDS, 2 ** attempt) * (0.8 + random() * 0.4) * 1e3;
+}
+function createFilesStore({
+  base,
+  fetch: fetchImpl = (...args) => globalThis.fetch(...args),
+  EventSource: Source = globalThis.EventSource,
+  setTimeout: later = (...args) => globalThis.setTimeout(...args),
+  clearTimeout: cancel = (...args) => globalThis.clearTimeout(...args)
+}) {
   let snapshot = {};
   const listeners = /* @__PURE__ */ new Set();
   const pending = /* @__PURE__ */ new Map();
+  const outdated = /* @__PURE__ */ new Set();
   let stream;
   let streamFailed = false;
+  let attempt = 0;
+  let retryTimer;
+  let disposed = false;
   function publish(sessionId, entry) {
     snapshot = { ...snapshot, [sessionId]: entry };
     for (const listener of [...listeners]) listener();
   }
-  function load(sessionId) {
+  function load(sessionId, { fresh = false } = {}) {
     const running = pending.get(sessionId);
-    if (running !== void 0) return running;
+    if (running !== void 0) {
+      if (fresh) outdated.add(sessionId);
+      return running;
+    }
     const current = snapshot[sessionId];
     if (current === void 0 || current.status === "error") publish(sessionId, { status: "loading", items: current?.items ?? [] });
     const url = new URL(LIST_ROUTE, base);
@@ -184,14 +202,18 @@ function createFilesStore({ base, fetch: fetchImpl = (...args) => globalThis.fet
       const entry = { status: "error", items: snapshot[sessionId]?.items ?? [] };
       publish(sessionId, entry);
       return entry;
-    }).finally(() => pending.delete(sessionId));
+    }).finally(() => {
+      pending.delete(sessionId);
+      if (outdated.delete(sessionId)) void load(sessionId);
+    });
     pending.set(sessionId, task);
     return task;
   }
   function follow() {
-    if (stream !== void 0 || Source === void 0) return;
-    stream = new Source(new URL(EVENTS_ROUTE, base).href, { withCredentials: true });
-    stream.onmessage = (message) => {
+    if (disposed || stream !== void 0 || retryTimer !== void 0 || Source === void 0) return;
+    const source = new Source(new URL(EVENTS_ROUTE, base).href, { withCredentials: true });
+    stream = source;
+    source.onmessage = (message) => {
       let data;
       try {
         data = JSON.parse(message.data);
@@ -199,16 +221,24 @@ function createFilesStore({ base, fetch: fetchImpl = (...args) => globalThis.fet
         return;
       }
       for (const sessionId of Array.isArray(data?.sessions) ? data.sessions : []) {
-        if (snapshot[sessionId] !== void 0) void load(sessionId);
+        if (snapshot[sessionId] !== void 0) void load(sessionId, { fresh: true });
       }
     };
-    stream.onerror = () => {
+    source.onerror = () => {
       streamFailed = true;
+      if (source.readyState !== CLOSED || stream !== source) return;
+      source.close();
+      stream = void 0;
+      retryTimer = later(() => {
+        retryTimer = void 0;
+        follow();
+      }, retryDelay(attempt++));
     };
-    stream.onopen = () => {
+    source.onopen = () => {
+      attempt = 0;
       if (!streamFailed) return;
       streamFailed = false;
-      for (const sessionId of Object.keys(snapshot)) void load(sessionId);
+      for (const sessionId of Object.keys(snapshot)) void load(sessionId, { fresh: true });
     };
   }
   return {
@@ -225,9 +255,12 @@ function createFilesStore({ base, fetch: fetchImpl = (...args) => globalThis.fet
     },
     reload(sessionId) {
       follow();
-      return load(sessionId);
+      return load(sessionId, { fresh: true });
     },
     dispose() {
+      disposed = true;
+      if (retryTimer !== void 0) cancel(retryTimer);
+      retryTimer = void 0;
       stream?.close();
       stream = void 0;
       listeners.clear();

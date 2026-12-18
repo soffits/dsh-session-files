@@ -1,6 +1,6 @@
 {
   "name": "@soffits/dsh-session-files",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Every file the agent sent in a DeepSeek Harness session, in one right-sidebar list that opens each in DSH's own document preview.",
   "type": "module",
   "license": "MIT",

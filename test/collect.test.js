@@ -49,6 +49,8 @@ test('attachments posted by a channel are listed, the person\'s own uploads are 
 test('an attachment without a name gets one from its id and media type', () => {
   const [item] = collectFiles([posted(1, [{ type: 'image', attachment: { attachmentId: SHA_B, mediaType: 'image/jpeg' } }])])
   assert.equal(item.name, 'bbbbbbbbbbbb.jpg')
+  const [named] = collectFiles([posted(1, [{ type: 'image', attachment: { attachmentId: SHA_B, mediaType: 'image/webp', name: 'C:\\shots\\board' } }])])
+  assert.equal(named.name, 'board.webp')
   assert.equal(item.path, undefined)
 })
 

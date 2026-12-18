@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, linkSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { imageExtension } from './collect.js'
+import { attachmentName } from './collect.js'
 
 const ATTACHMENT_ID = /^sha256:([0-9a-f]{64})$/
 
@@ -12,7 +12,7 @@ export function createAttachmentPaths({ attachments, cacheDir, toProcessPath, wa
     try {
       const host = block.type === 'file'
         ? attachments.fileHostPath?.(block.attachment)
-        : imagePath(attachments.imageHostPath?.(block.attachment), match[1], block.attachment.mediaType)
+        : imagePath(attachments.imageHostPath?.(block.attachment), match[1], attachmentName(block))
       return host === undefined ? undefined : toProcessPath(host)
     } catch (error) {
       warn(`attachment ${block.attachment.attachmentId}: ${error instanceof Error ? error.message : String(error)}`)
@@ -20,12 +20,13 @@ export function createAttachmentPaths({ attachments, cacheDir, toProcessPath, wa
     }
   }
 
-  function imagePath(stored, sha, mediaType) {
+  function imagePath(stored, sha, name) {
     if (stored === undefined) return undefined
-    const target = join(cacheDir, `${sha}.${imageExtension(mediaType) ?? 'png'}`)
+    const folder = join(cacheDir, sha)
+    const target = join(folder, name)
     if (existsSync(target)) return target
     if (!existsSync(stored)) return undefined
-    mkdirSync(cacheDir, { recursive: true })
+    mkdirSync(folder, { recursive: true })
     const partial = `${target}.${process.pid}.${Date.now()}.part`
     try {
       try {

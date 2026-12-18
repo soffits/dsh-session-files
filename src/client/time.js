@@ -1,5 +1,5 @@
 export function timeFormatter(locale, now = () => new Date()) {
-  const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' })
+  const clock = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' })
   const day = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
   const dated = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' })
   return (time) => {

@@ -56,7 +56,7 @@ test('files gone from disk are marked, checked through the session filesystem on
   assert.deepEqual((await files.list('s')).map(item => item.missing === true), [false, false])
 })
 
-test('stored images get a named copy so the preview knows their type', () => {
+test('stored images get a link with their name and type so the preview can show them', () => {
   const root = mkdtempSync(join(tmpdir(), 'dsf-'))
   try {
     const stored = join(root, 'object')
@@ -67,11 +67,12 @@ test('stored images get a named copy so the preview knows their type', () => {
       cacheDir: join(root, 'cache'),
       toProcessPath: host => host,
     })
-    const image = pathOf({ type: 'image', attachment: { attachmentId: `sha256:${sha}`, mediaType: 'image/png' } })
-    assert.equal(image, join(root, 'cache', `${sha}.png`))
+    const image = pathOf({ type: 'image', attachment: { attachmentId: `sha256:${sha}`, mediaType: 'image/png', name: 'board' } })
+    assert.equal(image, join(root, 'cache', sha, 'board.png'))
     assert.equal(readFileSync(image, 'utf8'), 'png bytes')
     assert.equal(statSync(image).ino, statSync(stored).ino)
-    assert.equal(pathOf({ type: 'image', attachment: { attachmentId: `sha256:${sha}`, mediaType: 'image/png' } }), image)
+    assert.equal(pathOf({ type: 'image', attachment: { attachmentId: `sha256:${sha}`, mediaType: 'image/png', name: 'board' } }), image)
+    assert.equal(pathOf({ type: 'image', attachment: { attachmentId: `sha256:${sha}`, mediaType: 'image/png', name: '..' } }), join(root, 'cache', sha, 'dddddddddddd.png'))
     assert.equal(pathOf({ type: 'file', attachment: { attachmentId: `sha256:${sha}`, name: 'x.pdf' } }), '/files/x.pdf')
     assert.equal(pathOf({ type: 'image', attachment: { attachmentId: '../../etc/passwd' } }), undefined)
     assert.equal(createAttachmentPaths({ attachments: undefined, cacheDir: root, toProcessPath: h => h })({ type: 'file', attachment: { attachmentId: `sha256:${sha}` } }), undefined)

@@ -27,7 +27,7 @@ It needs DSH 0.3 and has nothing to configure. The plugin adds one row, `session
 
 The Host half reads the session's log through DSH's `sessionQuery` and builds the list from the events that record a sent file. It keeps that list until a new such event lands, then tells open pages over a Server-Sent Events stream. The browser half adds the menu item, the sidebar tab and its guide entry. Files open through `sidebarRight.openResource` with the same session file address chat links use.
 
-Stored image attachments have no file extension, so the Host keeps a hard link to each one, named with its extension, under `$DSH_HOME/cache/session-files`. That lets the preview pick the right viewer.
+Stored image attachments have no file extension, so the Host keeps a hard link to each one under its own name and extension in `$DSH_HOME/cache/session-files`. That lets the preview pick the right viewer.
 
 ## Development
 

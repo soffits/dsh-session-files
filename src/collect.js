@@ -77,11 +77,11 @@ function attachmentBlocks(data) {
     && typeof block.attachment?.attachmentId === 'string')
 }
 
-function attachmentName(block) {
-  const name = block.attachment.name
-  if (typeof name === 'string' && name.trim() !== '') return basename(name.trim())
+export function attachmentName(block) {
   const extension = block.type === 'image' ? imageExtension(block.attachment.mediaType) : undefined
-  return `${block.attachment.attachmentId.replace(/^sha256:/, '').slice(0, 12)}${extension === undefined ? '' : `.${extension}`}`
+  const given = typeof block.attachment.name === 'string' ? basename(block.attachment.name.trim()) : ''
+  const name = given.replace(/^\.+$/, '') || block.attachment.attachmentId.replace(/^sha256:/, '').slice(0, 12)
+  return extension === undefined || /\.[A-Za-z0-9]+$/.test(name) ? name : `${name}.${extension}`
 }
 
 export function imageExtension(mediaType) {

@@ -116,7 +116,7 @@ test('a failed list read shows as an error that a retry clears', async () => {
 test('times show the clock today, the day this year, and the full date before', () => {
   const now = () => new Date(2026, 11, 18, 15, 0)
   const format = timeFormatter('en-US', now)
-  assert.equal(format(new Date(2026, 11, 18, 9, 5).getTime()).text, '09:05 AM')
+  assert.equal(format(new Date(2026, 11, 18, 9, 5).getTime()).text, '9:05 AM')
   assert.equal(format(new Date(2026, 2, 3, 9, 5).getTime()).text, 'Mar 3')
   assert.equal(format(new Date(2025, 2, 3).getTime()).text, 'Mar 3, 2025')
   assert.equal(format(undefined), undefined)

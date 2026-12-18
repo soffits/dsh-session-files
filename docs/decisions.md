@@ -14,7 +14,7 @@
 ## Preview
 
 - Files open with `sidebarRight.openResource` and the same `dsh-resource://file/session/<id>/<path>` address chat links use, so DSH's own document preview renders them and refreshes on change.
-- Stored image attachments have no extension, and the preview chooses its renderer by extension, so the Host keeps `<sha>.<ext>` hard links (copies where linking fails) under `$DSH_HOME/cache/session-files`. File attachments already keep their name in the store.
+- Stored image attachments have no extension, and the preview chooses its renderer by extension, so the Host keeps hard links (copies where linking fails) at `$DSH_HOME/cache/session-files/<sha>/<name>.<ext>`, which also gives the preview tab the file's real name. File attachments already keep their name in the store.
 
 ## UI
 

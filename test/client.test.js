@@ -101,6 +101,63 @@ test('the store reloads a shown session when the host says it changed, and after
   assert.deepEqual(calls, ['s1', 's1', 's1'])
 })
 
+test('a stream the browser gave up on is opened again and the shown sessions reload', async () => {
+  const calls = []
+  const sources = []
+  const timers = []
+  class FakeSource {
+    constructor(url) { this.url = url; this.readyState = 0; sources.push(this) }
+    close() { this.readyState = 2 }
+  }
+  const store = createFilesStore({
+    base: 'https://dsh.example/app/',
+    fetch: async (url) => { calls.push(url.searchParams.get('sessionId')); return { ok: true, json: async () => ({ items: [] }) } },
+    EventSource: FakeSource,
+    setTimeout: (run, ms) => { timers.push({ run, ms }); return timers.length },
+    clearTimeout: () => {},
+  })
+  await store.ensure('s1')
+  sources[0].onopen()
+  sources[0].readyState = 2
+  sources[0].onerror()
+  assert.equal(sources.length, 1)
+  assert.equal(timers.length, 1)
+  assert.ok(timers[0].ms >= 800 && timers[0].ms <= 1200)
+  await store.ensure('s1')
+  assert.equal(sources.length, 1)
+  timers[0].run()
+  assert.equal(sources.length, 2)
+  sources[1].onopen()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.deepEqual(calls, ['s1', 's1'])
+  store.dispose()
+})
+
+test('a change that lands while its session is loading loads it once more', async () => {
+  const calls = []
+  let source
+  let answer
+  class FakeSource {
+    constructor() { source = this }
+    close() {}
+  }
+  const store = createFilesStore({
+    base: 'https://dsh.example/app/',
+    fetch: (url) => {
+      calls.push(url.searchParams.get('sessionId'))
+      return new Promise((resolve) => { answer = () => resolve({ ok: true, json: async () => ({ items: [] }) }) })
+    },
+    EventSource: FakeSource,
+  })
+  const first = store.ensure('s1')
+  source.onmessage({ data: JSON.stringify({ type: 'change', sessions: ['s1'] }) })
+  assert.deepEqual(calls, ['s1'])
+  answer()
+  await first
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.deepEqual(calls, ['s1', 's1'])
+})
+
 test('a failed list read shows as an error that a retry clears', async () => {
   let ok = false
   const store = createFilesStore({

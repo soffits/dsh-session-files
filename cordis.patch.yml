@@ -1,0 +1,4 @@
+- insert:
+    - id: session-files
+      name: '@soffits/dsh-session-files'
+      config: {}

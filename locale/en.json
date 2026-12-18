@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sent files",
+    "description": "Gathers every file the agent sent in a session (presented files, files posted to a chat channel, images in replies) into one right-sidebar list, opened from the session header's More actions. Each opens in DSH's own document preview."
+  }
+}

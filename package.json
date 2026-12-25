@@ -65,7 +65,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@soffits/dsh-plugin-sdk": "^0.3.1"
+    "@soffits/dsh-plugin-sdk": "^0.4.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"

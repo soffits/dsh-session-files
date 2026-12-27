@@ -33,7 +33,7 @@ export function createSessionFiles({ sessionQuery, workspaceFiles, attachmentPat
     return Promise.all(items.map(async (item) => {
       if (item.path === undefined) return { ...item, missing: true }
       try {
-        await workspaceFiles.stat(scope, item.path, signal)
+        await workspaceFiles.stat(scope, scope.roots === undefined ? item.path : { path: item.path }, signal)
         return item
       } catch (error) {
         return isMissing(error) ? { ...item, missing: true } : item

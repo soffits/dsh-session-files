@@ -41,11 +41,15 @@ test('a failed read is not cached and keeps its code', async () => {
   assert.equal(query.reads, 2)
 })
 
-test('files gone from disk are marked, checked through the session filesystem on every list', async () => {
+for (const [dsh, scope, pathOf] of [
+  ['0.3', { workspaceRoot: '/w' }, file => file],
+  ['0.4', { roots: [{ host: { kind: 'local' }, rootDir: '/w' }] }, file => file.path],
+]) test(`files gone from disk are marked, checked through the session filesystem on every list (DSH ${dsh})`, async () => {
   const present = new Set(['/w/a.md'])
   const workspaceFiles = {
-    async scopeOf(id) { return { sessionId: id, workspaceRoot: '/w' } },
-    async stat(_scope, path) {
+    async scopeOf(id) { return { sessionId: id, ...scope } },
+    async stat(_scope, file) {
+      const path = pathOf(file)
       if (!present.has(path)) throw Object.assign(new Error('gone'), { code: 'workspace-file/not-found' })
       return { absolutePath: path }
     },

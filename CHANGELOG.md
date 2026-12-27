@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Runs on DSH 0.4 as well: `engines.dsh` now ends below 0.5.0. DSH 0.4 takes a file as a location on a host instead of a bare path, so the check for files no longer on disk asks in the form the running DSH expects. Checked on 0.4.0-rc.1. Needs @soffits/dsh-plugin-sdk 0.7.0, the first that runs on DSH 0.4.
+
 ## 0.1.1
 
 - The list kept showing what it had when it first opened after DSH restarted or reloaded the plugin: the page's live stream closed for good and was never reopened. It now reconnects and reloads, and a file that lands while the list is loading is no longer missed.

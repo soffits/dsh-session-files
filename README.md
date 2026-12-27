@@ -21,7 +21,7 @@ Plain file links in replies are not listed, since they are mostly references rat
 dsh plugin --profile <profile> add @soffits/dsh-session-files
 ```
 
-It needs DSH 0.3 and has nothing to configure. The plugin adds one row, `session-files`.
+It needs DSH 0.3 or 0.4 and has nothing to configure. The plugin adds one row, `session-files`.
 
 ## How it works
 

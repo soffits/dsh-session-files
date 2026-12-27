@@ -1,4 +1,4 @@
-/* @soffits/dsh-session-files 0.1.1: built from src/client/. Do not edit. */
+/* @soffits/dsh-session-files 0.1.2: built from src/client/. Do not edit. */
 window.__ModuleLoader__.load({
   id: "@soffits/dsh-session-files",
   factory: (require) => {

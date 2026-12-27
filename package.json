@@ -1,6 +1,6 @@
 {
   "name": "@soffits/dsh-session-files",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Every file the agent sent in a DeepSeek Harness session, in one right-sidebar list that opens each in DSH's own document preview.",
   "type": "module",
   "license": "MIT",
@@ -57,7 +57,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.1 <0.5.0-0"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -65,7 +65,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@soffits/dsh-plugin-sdk": "^0.4.0"
+    "@soffits/dsh-plugin-sdk": "^0.7.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
